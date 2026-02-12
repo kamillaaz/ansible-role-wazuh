@@ -1,0 +1,25 @@
+- hosts: wazuh
+  become: yes
+
+  vars:
+  manager_ip: "your_ip"
+  agent_password: "your_password_here"
+
+
+  tasks:
+    - name: copy-wazuh
+      ansible.builtin.copy:
+        src: /path/to/wazuh/wazuh-agent-4.3.10-1.x86_64.rpm
+        dest: /root/wazuh-agent-4.3.10-1.x86_64.rpm
+
+    - name: install-wazuh
+      shell: yum localinstall /root/wazuh-agent-4.3.10-1.x86_64.rpm -y
+
+    - name: config-ossecconf
+      shell: sed -i 's/MANAGER_IP/{{ manager_ip }}/g; s/udp/tcp/g' /var/ossec/etc/ossec.conf
+
+    - name: IP-Password
+      shell: /var/ossec/bin/agent-auth -m {{ manager_ip }} -P {{ agent_password }}
+
+    - name: restart-wazuh
+      shell: /var/ossec/bin/wazuh-control restart

@@ -1,0 +1,15 @@
+- hosts: wazuh
+  become: yes
+
+  tasks:
+    - name: disable wazuh-agent
+      shell: systemctl disable wazuh-agent
+
+    - name: daemon reload
+      shell: systemctl daemon-reload
+
+    - name: remove wazuh-agent
+      shell: yum remove wazuh-agent -y
+
+    - name: remove ossec directory
+      shell: rm -rf /var/ossec/
